@@ -29,7 +29,14 @@ export type ResposeDraw = {
 
 }
 
+// 已核销中奖人数
+export type LuckyNum = {
+    lucky_num: number;
+}
+
 // 核销结果
 export type CheckResult = {
-    check_num: number
+    check_status?: boolean;
+    check_status_msg?: string;
+    check_num?: number;
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { wechatScan } from '@/utils/wechatLibrary';
-import { checkPrizeAPI } from '@/apis/user'
+import { getLuckyNumAPI, checkPrizeAPI } from '@/apis/user'
 import { Toast } from 'vant'
 // 定义页面
 const pageNum = ref(0)
@@ -16,12 +16,10 @@ const checkPrizeData = async (data) => {
     if (0 == res.data.errcode) {
         checkNum.value = res.data.data.check_num
         pageNum.value = 1
-        isCorrect.value = true
-        // Toast("成功核销用户中奖信息!")
-    } else if (-1002 == res.data.errcode) {
-        pageNum.value = 1
-        isCorrect.value = false
-        Toast(res.data.errmsg)
+        isCorrect.value = res.data.data.check_status
+        if (!res.data.data.check_status){
+            Toast(res.data.data.check_status_msg);
+        }
     }
 }
 
@@ -42,6 +40,16 @@ function backIndex() {
     isCorrect.value = false
     pageNum.value = 0
 }
+
+// 获取已核销的中奖人数
+const getLuckyNum = async () => {
+    const res = await getLuckyNumAPI();
+    console.log(res);
+    if (res.data.errcode == 0){
+        checkNum.value = res.data.data.lucky_num
+    }
+}
+onMounted(() => getLuckyNum())
 
 </script>
 

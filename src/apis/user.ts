@@ -2,7 +2,7 @@ import { httpInstance, wechatHttp } from "../utils/http"
 import type { ResponseType } from "@/types/http"
 import type { WechatJsConfig } from "@/types/wechat"
 import { AxiosResponse } from "axios";
-import type { UserInfo, RequestDraw, ResposeDraw, CheckResult } from "@/types/user";
+import type { UserInfo, RequestDraw, ResposeDraw, LuckyNum, CheckResult } from "@/types/user";
 
 // 获取用户信息
 // export const getUserInfoAPI = (data: UserInfo) => {
@@ -42,6 +42,10 @@ export const wechatConfigAPI = (data: { url: string }): Promise<AxiosResponse<Re
     return wechatHttp.post<ResponseType<WechatJsConfig>>('h5_share', data); // 添加 URL
 }
 
+// 获取核销成功人数
+export const getLuckyNumAPI = (): Promise<AxiosResponse<ResponseType<LuckyNum>>> => {
+    return httpInstance.post<ResponseType<LuckyNum>>('get_lucky_num')
+}
 
 // 核销奖品
 export const checkPrizeAPI = (data: { qr_code: string }): Promise<AxiosResponse<ResponseType<CheckResult>>> => {

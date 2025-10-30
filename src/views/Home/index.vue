@@ -9,7 +9,10 @@ import type { UserInfo } from '@/types/user'
 // import { configH5ToMp } from '@/utils/wechatLibrary';
 
 // 定义页面或元素显示
-const pageNum = ref(0)
+const pageNum = ref(1)
+
+// 定义是否允许点击抽奖
+let isAdminDraw = false;
 
 // 定义用户信息
 let auth_code = ""
@@ -23,6 +26,7 @@ const flowStatus = ref('0')
 
 const route = useRoute()
 const loadUserInfo = async () => {
+    console.log("获取的参数信息为：", route.query);
     if (route.query.authCode) {
 
         auth_code = route.query.authCode as string
@@ -34,13 +38,17 @@ const loadUserInfo = async () => {
             qrCode.value = res.data.data.qr_code
             flowStatus.value = res.data.data.flow_status
 
+            // 开启允许抽奖
+            isAdminDraw = true;
+
             // 状态记录
             if ('0' == res.data.data.flow_status) { // 首次进入
-                pageNum.value = 0 // 跳转到首页面
+                // pageNum.value = 0 // 跳转到首页面
+                pageNum.value = 1   // 有Landing Page了不需要首页了
             } else {
                 pageNum.value = 1 // 跳转到抽奖页面
                 isLuckyDog.value = res.data.data.draw_status    // 更新抽奖结果状态
-                qrCode.value = res.data.data.user_id    // 更新二维码信息
+                qrCode.value = res.data.data.qr_code    // 更新二维码信息
                 isShowDrawResult.value = true;  // 显示抽奖结果弹窗
             }
         } else {
@@ -94,9 +102,16 @@ let isDrawing = false   // 抽奖状态，用于控制是否允许播放抽奖�
 // 抽奖触发函数
 async function go() {
     console.log("点击了go");
+
+    // 判断是否允许抽奖
+    if (!isAdminDraw) {
+        console.log("不允许抽奖");
+        return;
+    }
+
     // 动画时禁止重复点击
     if (isDrawing) {
-        return
+        return;
     }
 
     // 初始化状态
@@ -231,7 +246,7 @@ const clearDrawInfo = async () => {
             <!-- 抽奖弹窗 -->
             <div class="result-container" v-show="isShowDrawResult" @click="clearDrawInfo">
                 <!-- 中奖弹窗 -->
-                 <div class="lucky-dog" v-show="isLuckyDog">
+                 <div class="lucky-dog" v-show="isLuckyDog" @click.stop>
                     <div class="qrcode-container">
                         <div class="qrcode-area">
                             <vue-qr :text="qrCode" :size="qrCodeSize" :margin="qrCodeMargin"></vue-qr>
@@ -239,7 +254,7 @@ const clearDrawInfo = async () => {
                     </div>
                  </div>
                 <!-- 未中奖弹窗 -->
-                 <div class="not-lucky-dog" v-show="!isLuckyDog">
+                 <div class="not-lucky-dog" v-show="!isLuckyDog" @click.stop>
                     <div class="navigate" @click="linkToH5"></div>
                  </div>
             </div>
